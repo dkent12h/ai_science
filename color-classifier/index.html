@@ -12,19 +12,30 @@
   --ok:#13795b; --bad:#b42318;
   --font-ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
   --font-num:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --h-a:#dbeafe; --h-b:#ede9fe; --pill:#ffffff; --pilltx:#3447d4; --card:#ffffff; --cardline:#dfe6ff;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0f1218; --surface:#171b24; --surface-2:#1f2430; --line:#2d3342;
     --fg:#e8ebf2; --fg-dim:#9aa3b6; --ink:#e8ebf2; --on-ink:#10131a;
     --ok:#4cc29a; --bad:#ff8a7d; color-scheme:dark;
+    --h-a:#1b2750; --h-b:#2b2358; --pill:#e8ebf7; --pilltx:#2c3bb0; --card:#f1f3fb; --cardline:#c9d0ef;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0f1218; --surface:#171b24; --surface-2:#1f2430; --line:#2d3342;
   --fg:#e8ebf2; --fg-dim:#9aa3b6; --ink:#e8ebf2; --on-ink:#10131a;
   --ok:#4cc29a; --bad:#ff8a7d; color-scheme:dark;
+  --h-a:#1b2750; --h-b:#2b2358; --pill:#e8ebf7; --pilltx:#2c3bb0; --card:#f1f3fb; --cardline:#c9d0ef;
 }
+.steps{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.steps li{display:grid; grid-template-columns:34px minmax(0,1fr); gap:12px; align-items:start; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px; font-size:14.5px; line-height:1.5}
+.steps li,.mission{word-break:keep-all}
+.steps b{font-size:15.5px}
+.sn{display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:var(--ink); color:var(--on-ink); font:700 16px var(--font-ui)}
+.mission{margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--surface-2); font-size:14.5px; line-height:1.55}
+.hero{margin:0}
+.hero svg{display:block; width:100%; height:auto; border-radius:16px}
 body{
   background:var(--bg); color:var(--fg); font-family:var(--font-ui); font-size:15px; line-height:1.5;
   padding-block:16px 32px;
@@ -106,6 +117,106 @@ input[type=range]{width:100%; min-height:40px; accent-color:var(--ink)}
     <h1>색 분류기</h1>
     <p class="sub">컬러판을 비추면 칸마다 빨강·초록·파랑·노랑·청록·자홍·흰색·검정 중 하나로 알려 줘요.</p>
   </header>
+
+  <figure class="hero">
+    <svg viewBox="0 0 640 280" role="img" aria-label="LED 빛을 받은 컬러판을 폰 카메라가 찍어 여섯 칸의 색을 분류하는 그림">
+      <defs>
+        <linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--h-a)"/><stop offset="1" style="stop-color:var(--h-b)"/></linearGradient>
+        <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+        <radialGradient id="sR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb4b4"/><stop offset=".45" stop-color="#ef4444"/><stop offset="1" stop-color="#b91c1c"/></radialGradient>
+        <radialGradient id="sG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#bbf7d0"/><stop offset=".45" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></radialGradient>
+        <radialGradient id="sB" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#bfd4ff"/><stop offset=".45" stop-color="#3b6cf0"/><stop offset="1" stop-color="#1d3fb4"/></radialGradient>
+        <linearGradient id="phone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f3ff"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient>
+        <filter id="sh" x="-20%" y="-20%" width="150%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#1e1b4b" flood-opacity=".28"/></filter>
+        <filter id="sh2" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e1b4b" flood-opacity=".3"/></filter>
+        <filter id="blur"><feGaussianBlur stdDeviation="9"/></filter>
+      </defs>
+      <rect width="640" height="280" rx="20" fill="url(#hbg)"/>
+      <!-- 장식 도형 -->
+      <g filter="url(#sh2)">
+        <rect x="22" y="18" width="66" height="66" rx="18" fill="#a5b4fc" transform="rotate(-18 55 51)"/>
+        <rect x="70" y="40" width="40" height="40" rx="12" fill="#93c5fd" transform="rotate(14 90 60)"/>
+        <rect x="566" y="172" width="54" height="54" rx="14" fill="#86efac" transform="rotate(18 593 199)"/>
+        <rect x="586" y="196" width="44" height="44" rx="12" fill="#818cf8" transform="rotate(18 608 218)" opacity=".9"/>
+      </g>
+      <circle cx="596" cy="40" r="11" fill="#fde047"/><circle cx="30" cy="206" r="8" fill="#fcd34d"/>
+      <circle cx="318" cy="28" r="6" fill="#818cf8"/><circle cx="392" cy="214" r="5" fill="#a78bfa"/>
+      <!-- 빛줄기 -->
+      <polygon points="98,126 178,96 178,160" fill="#ef4444" opacity=".14"/>
+      <polygon points="98,130 178,150 178,224" fill="#22c55e" opacity=".14"/>
+      <polygon points="78,164 178,120 178,222" fill="#3b6cf0" opacity=".14"/>
+      <!-- LED 세 개 -->
+      <ellipse cx="80" cy="198" rx="62" ry="9" fill="#1e1b4b" opacity=".18" filter="url(#blur)"/>
+      <g filter="url(#sh2)">
+        <circle cx="58" cy="132" r="21" fill="url(#sR)"/>
+        <circle cx="98" cy="132" r="21" fill="url(#sG)"/>
+        <circle cx="78" cy="166" r="21" fill="url(#sB)"/>
+      </g>
+      <ellipse cx="51" cy="124" rx="7" ry="4" fill="#fff" opacity=".7" transform="rotate(-30 51 124)"/>
+      <ellipse cx="91" cy="124" rx="7" ry="4" fill="#fff" opacity=".7" transform="rotate(-30 91 124)"/>
+      <ellipse cx="71" cy="158" rx="7" ry="4" fill="#fff" opacity=".7" transform="rotate(-30 71 158)"/>
+      <!-- 컬러판 -->
+      <ellipse cx="272" cy="236" rx="110" ry="10" fill="#1e1b4b" opacity=".2" filter="url(#blur)"/>
+      <g transform="rotate(-5 270 160)" filter="url(#sh)">
+        <rect x="170" y="90" width="200" height="140" rx="16" style="fill:var(--card);stroke:var(--cardline)" stroke-width="2"/>
+        <g>
+          <rect x="186" y="106" width="52" height="48" rx="10" fill="#ef4444"/>
+          <rect x="244" y="106" width="52" height="48" rx="10" fill="#22c55e"/>
+          <rect x="302" y="106" width="52" height="48" rx="10" fill="#3b6cf0"/>
+          <rect x="186" y="160" width="52" height="48" rx="10" fill="#facc15"/>
+          <rect x="244" y="160" width="52" height="48" rx="10" fill="#22d3ee"/>
+          <rect x="302" y="160" width="52" height="48" rx="10" fill="#e83fb0"/>
+          <g fill="url(#gloss)">
+            <rect x="186" y="106" width="52" height="48" rx="10"/><rect x="244" y="106" width="52" height="48" rx="10"/><rect x="302" y="106" width="52" height="48" rx="10"/>
+            <rect x="186" y="160" width="52" height="48" rx="10"/><rect x="244" y="160" width="52" height="48" rx="10"/><rect x="302" y="160" width="52" height="48" rx="10"/>
+          </g>
+        </g>
+        <g fill="#fff" font-weight="700" font-size="11" text-anchor="middle" opacity=".92">
+          <text x="212" y="134">1</text><text x="270" y="134">2</text><text x="328" y="134">3</text>
+          <text x="212" y="188">4</text><text x="270" y="188">5</text><text x="328" y="188">6</text>
+        </g>
+      </g>
+      <!-- 점선 연결 -->
+      <path d="M300 84 C330 36 384 34 426 64" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 8"/>
+      <circle cx="300" cy="84" r="6" fill="#fbbf24"/>
+      <!-- 폰 -->
+      <g filter="url(#sh)">
+        <rect x="420" y="26" width="130" height="234" rx="26" fill="url(#phone)"/>
+      </g>
+      <rect x="429" y="42" width="112" height="206" rx="17" fill="#0b1020"/>
+      <circle cx="485" cy="34" r="3.2" fill="#6d5fd6"/>
+      <rect x="435" y="52" width="100" height="64" rx="8" fill="#1e293b"/>
+      <g>
+        <rect x="441" y="58" width="26" height="22" rx="4" fill="#ef4444"/><rect x="469" y="58" width="26" height="22" rx="4" fill="#22c55e"/><rect x="497" y="58" width="26" height="22" rx="4" fill="#3b6cf0"/>
+        <rect x="441" y="84" width="26" height="22" rx="4" fill="#facc15"/><rect x="469" y="84" width="26" height="22" rx="4" fill="#22d3ee"/><rect x="497" y="84" width="26" height="22" rx="4" fill="#e83fb0"/>
+        <rect x="439" y="56" width="86" height="52" rx="5" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="4 3"/>
+      </g>
+      <g font-size="10" font-weight="700" fill="#e2e8f0" text-anchor="middle">
+        <rect x="435" y="124" width="30" height="36" rx="8" fill="#1e293b"/><circle cx="450" cy="136" r="5" fill="#ef4444"/><text x="450" y="154">빨강</text>
+        <rect x="468" y="124" width="30" height="36" rx="8" fill="#1e293b"/><circle cx="483" cy="136" r="5" fill="#22c55e"/><text x="483" y="154">초록</text>
+        <rect x="501" y="124" width="30" height="36" rx="8" fill="#1e293b"/><circle cx="516" cy="136" r="5" fill="#3b6cf0"/><text x="516" y="154">파랑</text>
+        <rect x="435" y="166" width="30" height="36" rx="8" fill="#1e293b"/><circle cx="450" cy="178" r="5" fill="#facc15"/><text x="450" y="196">노랑</text>
+        <rect x="468" y="166" width="30" height="36" rx="8" fill="#1e293b"/><circle cx="483" cy="178" r="5" fill="#22d3ee"/><text x="483" y="196">청록</text>
+        <rect x="501" y="166" width="30" height="36" rx="8" fill="#1e293b"/><circle cx="516" cy="178" r="5" fill="#e83fb0"/><text x="516" y="196">자홍</text>
+      </g>
+      <rect x="435" y="214" width="96" height="7" rx="3.5" fill="#334155"/><rect x="435" y="214" width="96" height="7" rx="3.5" fill="#38bdf8"/>
+      <text x="483" y="238" font-size="11" font-weight="700" fill="#e2e8f0" text-anchor="middle">6 / 6</text>
+      <!-- 안내 알약 -->
+      <rect x="22" y="236" width="236" height="30" rx="15" style="fill:var(--pill)"/>
+      <text x="140" y="256" font-size="13.5" font-weight="700" text-anchor="middle" style="fill:var(--pilltx)">RGB 값 · 색 분류 · AI 가르치기</text>
+    </svg>
+  </figure>
+
+  <section aria-label="체험 순서">
+    <div class="sechead"><h2>이렇게 체험해 보세요</h2></div>
+    <ol class="steps">
+      <li><span class="sn">1</span><span><b>조명 켜기</b><br>빨강·초록·파랑 LED를 하나씩, 그다음 함께 켜 보세요. 컬러판의 색이 어떻게 달라지나요?</span></li>
+      <li><span class="sn">2</span><span><b>폰으로 비추기</b><br>컬러판 여섯 칸에 흰 테두리를 맞추고 사진을 찍어요.</span></li>
+      <li><span class="sn">3</span><span><b>숫자와 색 이름 보기</b><br>칸마다 RGB 숫자와 분류된 색 이름이 나와요. 조명을 바꾸면 숫자가 어떻게 달라지는지 비교해 보세요.</span></li>
+      <li><span class="sn">4</span><span><b>AI 가르치기</b><br>칸을 눌러 내가 본 색 이름을 알려 주면, AI가 배워서 같이 분류해요.</span></li>
+    </ol>
+    <p class="mission"><b>도전!</b> 빨간 조명에서 초록 칸은 왜 검정으로 보일까요? 노란 조명에서 청록 칸은 무슨 색일까요? 예상하고 앱으로 확인해 보세요.</p>
+  </section>
 
   <section aria-label="카메라 화면">
     <div class="stage">
