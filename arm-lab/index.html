@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>뼈와 근육 가상 실험실</title>
+<meta name="claude:search" content="초등 6학년 과학 뼈와 근육 모형 가상 실험. 팔을 관찰하고, 모형을 조립하고, 빨대 길이를 줄여 보며 답안을 씁니다.">
+<style>
+:root{--ink:#17233a;--sub:#5a6781;--bg:#eef3f8;--card:#fff;--line:#d5deea;--blue:#1d5fd6;--red:#d63b35;--skin:#f4c9a4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+header{padding:14px 18px 6px;max-width:1280px;margin:auto}
+h1{font-size:24px;margin:0}header p{margin:2px 0;color:var(--sub)}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;max-width:1280px;margin:auto;padding:10px 18px 30px;align-items:start}
+@media(max-width:880px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.lab{position:sticky;top:8px}@media(max-width:880px){.lab{position:static}}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:9px 12px;font-weight:700;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.guide{margin:0 0 8px;font-weight:700;min-height:3.1em}
+svg{width:100%;max-height:58vh;display:block;background:#f7fafd;border-radius:12px;user-select:none}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.ctl>button{flex:1 1 150px}
+input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
+.hold{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#bIn{border-color:var(--blue);color:var(--blue)}#bOut{border-color:var(--red);color:var(--red)}
+.hold.on{background:#fff3c4}
+.read{display:flex;gap:8px;margin-top:8px}
+.read div{flex:1;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px}
+.read b{font-size:22px;display:block;font-variant-numeric:tabular-nums}
+.part{cursor:grab;touch-action:none}
+h2{font-size:18px;margin:18px 0 8px}h2 i{font-style:normal;display:inline-block;border:2px solid var(--ink);border-radius:6px;padding:0 9px;margin-right:6px}
+.who{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}
+label{display:block;font-size:14px;font-weight:700;color:var(--sub)}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:#fbfdff}
+textarea{resize:vertical;min-height:86px;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.save{background:var(--blue);border-color:var(--blue);color:#fff}
+#msg{color:var(--sub);font-size:15px;min-height:1.5em;margin:6px 0 0}
+#printImg{display:none}
+@media print{@page{size:A4;margin:0}body{background:#fff}header,main{display:none}#printImg{display:block;width:210mm}}
+</style>
+</head>
+<body>
+<header><h1>뼈와 근육 가상 실험실</h1><p>6학년 과학 · 우리 몸의 구조와 기능 · 뼈와 근육 모형을 만들어 몸이 움직이는 원리를 알아봅시다.</p></header>
+<main>
+<section class="card lab">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t0">① 팔 관찰하기</button><button role="tab" id="t1">② 모형 만들기</button><button role="tab" id="t2">③ 모형 움직이기</button>
+  </div>
+  <p class="guide" id="guide" aria-live="polite"></p>
+  <svg id="stage" viewBox="0 0 640 570" role="img" aria-label="실험 화면"></svg>
+  <div class="ctl" id="c0"><label for="bend">팔을 천천히 굽혔다가 펴 보세요</label><input type="range" id="bend" min="0" max="120" value="0"></div>
+  <div class="ctl" id="c1"><button id="redo">부품 다시 놓기</button></div>
+  <div id="c2">
+    <div class="ctl"><button class="hold" id="bIn">안쪽 빨대 길이 줄이기<br><small>(누르고 있기)</small></button><button class="hold" id="bOut">바깥쪽 빨대 길이 줄이기<br><small>(누르고 있기)</small></button></div>
+    <div class="ctl"><button id="ghost">지금 모습 남겨 두기</button><button id="mid">처음 상태로</button></div>
+    <div class="read"><div>위팔 안쪽 빨대 길이<b id="lIn" style="color:var(--blue)"></b></div><div>위팔 바깥쪽 빨대 길이<b id="lOut" style="color:var(--red)"></b></div></div>
+  </div>
+</section>
+<section class="card">
+  <div class="who">
+    <div><label for="ban">6학년 　반</label><input type="text" id="ban" inputmode="numeric" maxlength="2"></div>
+    <div><label for="no">번호</label><input type="text" id="no" inputmode="numeric" maxlength="2"></div>
+    <div><label for="nm">이름</label><input type="text" id="nm" maxlength="10"></div>
+  </div>
+  <h2><i>1</i>팔 모형을 만들고, 위팔 안쪽 빨대와 위팔 바깥쪽 빨대의 길이를 각각 줄였을 때 나타나는 변화를 관찰하여 써 봅시다.</h2>
+  <div class="two">
+    <div><label for="q1a">위팔 안쪽 빨대의 길이를 줄였을 때</label><textarea id="q1a"></textarea></div>
+    <div><label for="q1b">위팔 바깥쪽 빨대의 길이를 줄였을 때</label><textarea id="q1b"></textarea></div>
+  </div>
+  <h2><i>2</i>팔을 구부릴 때와 펼 때 근육의 길이와 뼈의 움직임에 대해 써 봅시다.</h2>
+  <div class="two">
+    <div><label for="q2a">팔을 구부릴 때 · 근육의 길이</label><textarea id="q2a"></textarea></div>
+    <div><label for="q2b">팔을 구부릴 때 · 뼈의 움직임</label><textarea id="q2b"></textarea></div>
+    <div><label for="q2c">팔을 펼 때 · 근육의 길이</label><textarea id="q2c"></textarea></div>
+    <div><label for="q2d">팔을 펼 때 · 뼈의 움직임</label><textarea id="q2d"></textarea></div>
+  </div>
+  <h2><i>3</i>우리 몸이 움직이는 원리를 써 봅시다.</h2>
+  <label for="q3" hidden>3번 답</label><textarea id="q3"></textarea>
+  <div class="ctl"><button class="save" id="png">답안 그림 파일로 저장</button><button id="print">인쇄 · PDF 저장</button><button id="clear">모두 지우기</button></div>
+  <p id="msg" aria-live="polite"></p>
+</section>
+</main>
+<img id="printImg" alt="작성한 수행평가 답안">
+<script>
+const $=id=>document.getElementById(id), svg=$('stage');
+const IDS=['ban','no','nm','q1a','q1b','q2a','q2b','q2c','q2d','q3'];
+const KEY='arm-lab-v1';
+let S={tab:0,bend:0,th:45,done:{},ghost:null,a:{}};
+function load(d){try{d=d||JSON.parse(localStorage.getItem(KEY));if(d)Object.assign(S,d)}catch(e){}}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- geometry (model: 10px = 1cm) ---------- */
+const E={x:270,y:300}, A={x:290,y:80}, B={x:246,y:80};
+function geo(th){
+  const r=th*Math.PI/180, d={x:Math.sin(r),y:Math.cos(r)}, n={x:Math.cos(r),y:-Math.sin(r)};
+  const P=(a,b)=>({x:E.x+d.x*a+n.x*b, y:E.y+d.y*a+n.y*b});
+  const I=P(85,12), O=P(-42,-30), W=P(200,0), C={x:208-th*.08,y:260+th*.25};
+  return {d,n,P,I,O,W,C};
+}
+const q=(a,c,b,t)=>({x:(1-t)**2*a.x+2*(1-t)*t*c.x+t*t*b.x,y:(1-t)**2*a.y+2*(1-t)*t*c.y+t*t*b.y});
+function curveLen(a,c,b){let l=0,p=a;for(let i=1;i<=30;i++){const s=q(a,c,b,i/30);l+=Math.hypot(s.x-p.x,s.y-p.y);p=s}return l}
+const mix=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+function straw(a,c,b,color){
+  const L=curveLen(a,c,b), path=`M${a.x} ${a.y}Q${c.x} ${c.y} ${b.x} ${b.y}`;
+  let s=`<path d="${path}" fill="none" stroke="${color}" stroke-width="17" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5"/>`;
+  /* 주름: 개수는 그대로, 간격이 좁아지거나 넓어진다 */
+  const fold=Math.max(36,L-(color==='#2b6fe0'?150:140)), start=(L-fold)/2;
+  for(let i=0;i<14;i++){
+    const t=(start+fold*i/13)/L, p=q(a,c,b,t), p2=q(a,c,b,Math.min(1,t+.01));
+    const dx=p2.x-p.x,dy=p2.y-p.y,m=Math.hypot(dx,dy)||1,nx=-dy/m*12,ny=dx/m*12;
+    s+=`<line x1="${p.x-nx}" y1="${p.y-ny}" x2="${p.x+nx}" y2="${p.y+ny}" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>`;
+  }
+  return s;
+}
+const bone=(a,b,w=28)=>`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#8a7350" stroke-width="${w+4}" stroke-linecap="round"/><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f3e3bd" stroke-width="${w}" stroke-linecap="round"/>`;
+const txt=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="19" font-weight="700" fill="#17233a" ${o}>${t}</text>`;
+const pin=p=>`<circle cx="${p.x}" cy="${p.y}" r="11" fill="#d9a520" stroke="#7a5a00" stroke-width="3"/><line x1="${p.x-6}" y1="${p.y}" x2="${p.x+6}" y2="${p.y}" stroke="#7a5a00" stroke-width="3"/>`;
+const tape=p=>`<rect x="${p.x-13}" y="${p.y-7}" width="26" height="14" fill="#fff6b0" fill-opacity=".85" stroke="#b9a94a"/>`;
+
+/* ---------- ① 내 팔 ---------- */
+function drawArm(){
+  const th=S.bend, g=geo(th), k=th/120, P=g.P;
+  const sk='#f4c9a4', edge='#c08660';
+  const xy=p=>p.x+' '+p.y;
+  /* 팔 윤곽: 안쪽 근육이 불룩해지면 살갗도 함께 불룩해진다 */
+  const upper=`M236 78C236 40 306 40 310 92C${318+54*k} ${150-6*k} ${316+54*k} ${225-25*k} 302 290L292 322C280 340 244 336 238 310C228 240 232 150 236 78Z`;
+  const fore=`M${xy(P(-12,-34))}C${xy(P(40,-44))} ${xy(P(100,-30))} ${xy(P(180,-17))}L${xy(P(180,17))}C${xy(P(110,26))} ${xy(P(50,40))} ${xy(P(-5,34))}Q${xy(P(-30,0))} ${xy(P(-12,-34))}Z`;
+  const hand=`M${xy(P(178,-17))}C${xy(P(200,-30))} ${xy(P(225,-26))} ${xy(P(240,-18))}Q${xy(P(256,-6))} ${xy(P(242,4))}L${xy(P(222,6))}Q${xy(P(232,30))} ${xy(P(218,32))}Q${xy(P(205,32))} ${xy(P(178,17))}Z`;
+  const top={x:287,y:100}, bot=P(55,12), m=mix(top,bot);
+  const dx=bot.x-top.x,dy=bot.y-top.y,l=Math.hypot(dx,dy), nx=dy/l, ny=-dx/l, bulge=26+54*k;
+  const muscle=`M${xy(top)}Q${m.x+nx*bulge} ${m.y+ny*bulge} ${xy(bot)}Q${m.x-nx*10} ${m.y-ny*10} ${xy(top)}Z`;
+  const skin=d=>`<path d="${d}" fill="${sk}" stroke="${edge}" stroke-width="3" stroke-linejoin="round"/>`;
+  svg.innerHTML=`<path d="M150 570V110Q160 40 262 40V130Q235 150 235 200V570Z" fill="#6f9fd8"/>`
+   +skin(upper)+skin(fore)+skin(hand)
+   +`<path d="${muscle}" fill="#d9605a" fill-opacity=".85" stroke="#9c302c" stroke-width="3"/>`
+   +`<path d="M236 80Q245 45 275 46Q310 50 310 96Q280 120 236 112Z" fill="#6f9fd8"/>`
+   +txt(440,130,'위팔 안쪽 근육')+`<path d="M434 124L${m.x+nx*bulge*.3} ${m.y+ny*bulge*.3}" stroke="#17233a" stroke-width="2" fill="none"/>`;
+}
+
+/* ---------- ② 조립 ---------- */
+const PARTS=[
+ {k:'up',name:'위팔뼈',home:[500,70],at:[270,190]},
+ {k:'fore',name:'아래팔뼈',home:[500,150],at:[270,400]},
+ {k:'pin',name:'할핀',home:[500,230],at:[270,300],need:['up','fore'],why:'뼈 두 개를 먼저 놓아야 해요.'},
+ {k:'sin',name:'안쪽 주름 빨대',home:[500,320],at:[304,232],need:['pin'],why:'뼈를 할핀으로 먼저 연결해요.'},
+ {k:'sout',name:'바깥쪽 주름 빨대',home:[500,420],at:[220,200],need:['pin'],why:'뼈를 할핀으로 먼저 연결해요.'}];
+let drag=null, pick=null;
+const allDone=()=>PARTS.every(p=>S.done[p.k]);
+function icon(p,x,y){
+  if(p.k==='up'||p.k==='fore')return bone({x:x-55,y},{x:x+55,y},20);
+  if(p.k==='pin')return pin({x,y});
+  return straw({x:x-60,y},{x,y},{x:x+60,y},p.k==='sin'?'#2b6fe0':'#e0463f');
+}
+function model(g,have){
+  let s='';
+  if(have.up)s+=bone({x:270,y:80},{x:270,y:300});
+  if(have.fore)s+=bone(E,g.W)+`<line x1="${E.x}" y1="${E.y}" x2="${g.O.x}" y2="${g.O.y}" stroke="#d9c494" stroke-width="16" stroke-linecap="round"/><circle cx="${g.P(215,0).x}" cy="${g.P(215,0).y}" r="22" fill="#f3e3bd" stroke="#8a7350" stroke-width="3"/>`;
+  if(have.sout)s+=straw(B,g.C,g.O,'#e0463f')+tape(B)+tape(g.O);
+  if(have.sin)s+=straw(A,mix(A,g.I),g.I,'#2b6fe0')+tape(A)+tape(g.I);
+  if(have.pin)s+=pin(E);
+  return s;
+}
+function drawBuild(){
+  const g=geo(0);
+  let s=`<rect x="390" y="20" width="230" height="480" rx="14" fill="#e4ecf6"/>`+txt(505,48,'준비물','text-anchor="middle"')+model(g,S.done);
+  if(!allDone()){
+    PARTS.forEach(p=>{
+      if(S.done[p.k])return;
+      const [hx,hy]=p.home;
+      s+=`<g class="part" data-k="${p.k}" tabindex="0" role="button" aria-label="${p.name}"><rect x="405" y="${hy-12}" width="200" height="70" rx="10" fill="${pick===p.k?'#fff3c4':'#fff'}" stroke="#b9c7da"/>${icon(p,hx,hy+10)}${txt(505,hy+48,p.name,'text-anchor="middle" style="font-size:17px"')}</g>`;
+    });
+    const k=drag?drag.k:pick;
+    if(k){const p=PARTS.find(p=>p.k===k);s+=`<circle cx="${p.at[0]}" cy="${p.at[1]}" r="34" fill="#f5a62333" stroke="#f5a623" stroke-width="4" stroke-dasharray="8 6" data-slot="1" style="cursor:pointer"/>`}
+    if(drag)s+=`<g pointer-events="none">${icon(PARTS.find(p=>p.k===drag.k),drag.x,drag.y)}</g>`;
+  } else s+=txt(505,250,'모형 완성!','text-anchor="middle" style="font-size:28px"')+txt(505,290,'③으로 가 보세요','text-anchor="middle"');
+  svg.innerHTML=s;
+}
+function place(k){
+  const p=PARTS.find(p=>p.k===k);
+  if((p.need||[]).some(n=>!S.done[n])){$('guide').textContent=p.why;return}
+  S.done[k]=1;store();setGuide();
+}
+const pt=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return p};
+svg.addEventListener('pointerdown',e=>{
+  if(S.tab!==1)return;
+  if(e.target.dataset.slot&&pick){const k=pick;pick=null;place(k);drawBuild();return}
+  const g=e.target.closest('.part');if(!g)return;
+  const p=pt(e);drag={k:g.dataset.k,x:p.x,y:p.y,sx:p.x,sy:p.y};pick=null;svg.setPointerCapture(e.pointerId);drawBuild();
+});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);drag.x=p.x;drag.y=p.y;drawBuild()});
+svg.addEventListener('pointerup',e=>{
+  if(!drag)return;const p=pt(e),part=PARTS.find(x=>x.k===drag.k),k=drag.k,moved=Math.hypot(p.x-drag.sx,p.y-drag.sy)>8;drag=null;
+  if(!moved)pick=k;
+  else if(Math.hypot(p.x-part.at[0],p.y-part.at[1])<80)place(k);
+  drawBuild();
+});
+svg.addEventListener('pointercancel',()=>{drag=null;if(S.tab===1)drawBuild()});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.part');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();place(g.dataset.k);drawBuild()}});
+
+/* ---------- ③ 움직이기 ---------- */
+function drawMove(){
+  const g=geo(S.th);
+  let s='';
+  if(S.ghost!=null)s+=`<g opacity=".22">${model(geo(S.ghost),{up:1,fore:1,pin:1,sin:1,sout:1})}</g>`;
+  s+=model(g,{up:1,fore:1,pin:1,sin:1,sout:1})
+    +txt(360,90,'● 안쪽 빨대','style="fill:#2b6fe0"')+txt(70,90,'● 바깥쪽 빨대','style="fill:#d63b35"')+txt(255,55,'위팔뼈','text-anchor="middle"');
+  svg.innerHTML=s;
+  $('lIn').textContent=(curveLen(A,mix(A,g.I),g.I)/10).toFixed(1)+' cm';
+  $('lOut').textContent=(curveLen(B,g.C,g.O)/10).toFixed(1)+' cm';
+}
+let raf=0,last=0;
+function hold(dir,btn){
+  stop();btn.classList.add('on');last=performance.now();
+  const step=t=>{S.th=Math.max(0,Math.min(120,S.th+dir*Math.max(0,t-last)*.055));last=t;drawMove();raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+}
+function stop(){cancelAnimationFrame(raf);$('bIn').classList.remove('on');$('bOut').classList.remove('on');store()}
+[['bIn',1],['bOut',-1]].forEach(([id,dir])=>{
+  const b=$(id);
+  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);hold(dir,b)};
+  const off=()=>{if(b.classList.contains('on'))stop()};b.onpointerup=b.onpointercancel=b.onlostpointercapture=b.onblur=off;
+  b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();hold(dir,b)}};
+  b.onkeyup=off;b.oncontextmenu=e=>e.preventDefault();
+});
+$('ghost').onclick=()=>{S.ghost=S.ghost==null?S.th:null;store();render()};
+$('mid').onclick=()=>{S.th=45;S.ghost=null;store();render()};
+
+/* ---------- 공통 ---------- */
+function setGuide(){
+  $('guide').textContent=S.tab===0?'자기 팔의 위팔 안쪽을 만지면서 팔을 굽혔다 펴 보세요. 화면의 근육은 어떻게 달라지나요?'
+   :S.tab===1?(allDone()?'뼈와 근육 모형을 완성했어요.':'준비물을 끌어다 모형을 만드세요. (눌러서 고른 뒤 노란 동그라미를 눌러도 돼요.)')
+   :'버튼을 누르고 있으면 빨대 길이가 줄어듭니다. 안쪽과 바깥쪽을 각각 줄여 보고, 빨대와 뼈를 관찰하세요.';
+}
+function render(){
+  [0,1,2].forEach(i=>{$('t'+i).setAttribute('aria-selected',S.tab===i);$('c'+i).style.display=S.tab===i?'':'none'});
+  $('ghost').textContent=S.ghost==null?'지금 모습 남겨 두기':'남긴 모습 지우기';
+  $('bend').value=S.bend;setGuide();[drawArm,drawBuild,drawMove][S.tab]();
+}
+[0,1,2].forEach(i=>$('t'+i).onclick=()=>{stop();S.tab=i;pick=null;store();render();if(i===2&&!allDone())$('guide').textContent='아직 ②에서 모형을 완성하지 않았어요. 먼저 만들어 보세요.'});
+$('bend').oninput=e=>{S.bend=+e.target.value;store();drawArm()};
+$('redo').onclick=()=>{S.done={};pick=null;store();render()};
+IDS.forEach(id=>$(id).addEventListener('input',e=>{S.a[id]=e.target.value;store()}));
+
+/* ---------- 답안지 저장 (A4) ---------- */
+function sheet(){
+  const c=document.createElement('canvas');c.width=1240;c.height=1754;const x=c.getContext('2d'),a=id=>$(id).value.trim();
+  const F=(s,b)=>x.font=`${b?'bold ':''}${s}px "Noto Sans KR","Malgun Gothic",sans-serif`;
+  x.fillStyle='#fff';x.fillRect(0,0,1240,1754);x.fillStyle='#000';x.strokeStyle='#000';x.lineWidth=2;x.textBaseline='top';
+  const T=(t,X,Y,s=24,b)=>{F(s,b);x.fillText(t,X,Y)};
+  function box(t,X,Y,w,h,head){
+    if(head){x.fillStyle='#ddd';x.fillRect(X,Y,w,h);x.fillStyle='#000'}
+    x.strokeRect(X,Y,w,h);
+    let size=head?22:25,lines;
+    for(;;size--){F(size,head);lines=[];for(const para of String(t).split('\n')){let line='';for(const ch of para){if(x.measureText(line+ch).width>w-24){lines.push(line);line=''}line+=ch}lines.push(line)}if(lines.length*size*1.4<=h-12||size<=11)break}
+    lines.forEach((l,i)=>x.fillText(l,X+12,Y+10+i*size*1.4));
+  }
+  T('수행평가 · 과학',80,70,26,1);T('우리 몸의 구조와 기능',80,112,40,1);T('- 뼈와 근육의 모형 만들기 -',80,170,22);
+  T(`6학년  ${a('ban')||'    '}반  ${a('no')||'    '}번    이름: ${a('nm')}`,80,222,28,1);
+  T('가상 실험 모형 조립: '+(allDone()?'완성':'미완성'),80,272,22);
+  T('1. 위팔 안쪽 빨대와 바깥쪽 빨대의 길이를 각각 줄였을 때 나타나는 변화',80,330,25,1);
+  box('위팔 안쪽 빨대의 길이를 줄였을 때',80,370,540,56,1);box('위팔 바깥쪽 빨대의 길이를 줄였을 때',620,370,540,56,1);
+  box(a('q1a'),80,426,540,240);box(a('q1b'),620,426,540,240);
+  T('2. 팔을 구부릴 때와 펼 때 근육의 길이와 뼈의 움직임',80,710,25,1);
+  box('구분',80,750,180,56,1);box('근육의 길이',260,750,450,56,1);box('뼈의 움직임',710,750,450,56,1);
+  box('팔을\n구부릴 때',80,806,180,230,1);box(a('q2a'),260,806,450,230);box(a('q2b'),710,806,450,230);
+  box('팔을\n펼 때',80,1036,180,230,1);box(a('q2c'),260,1036,450,230);box(a('q2d'),710,1036,450,230);
+  T('3. 우리 몸이 움직이는 원리',80,1310,25,1);box(a('q3'),80,1350,1080,310);
+  return c;
+}
+const fname=()=>`수행평가_과학_${$('ban').value}반_${$('no').value}번_${$('nm').value}`.replace(/[^\p{L}\p{N}_ -]/gu,'')+'.png';
+const inClaude=!!(window.claude&&window.claude.use);
+const dl=inClaude?window.claude.use('downloads'):null;
+if(inClaude)$('print').hidden=true;
+$('png').onclick=async()=>{
+  const c=sheet();
+  try{
+    if(inClaude){const d=await dl;if(!d){$('msg').textContent='이 화면에서는 저장할 수 없어요. 선생님께 알려 주세요.';return}
+      const blob=await new Promise(r=>c.toBlob(r,'image/png'));await d.save({filename:fname(),data:blob})}
+    else{const l=document.createElement('a');l.href=c.toDataURL();l.download=fname();l.click()}
+    $('msg').textContent='답안 그림 파일을 저장했어요.';
+  }catch(e){$('msg').textContent='저장하지 못했어요. 다시 눌러 주세요.'}
+};
+$('print').onclick=()=>{const i=$('printImg');i.onload=()=>window.print();i.src=sheet().toDataURL()};
+window.addEventListener('beforeprint',()=>{if(!$('printImg').src)$('printImg').src=sheet().toDataURL()});
+window.addEventListener('afterprint',()=>$('printImg').removeAttribute('src'));
+let armed=0;
+$('clear').onclick=()=>{
+  if(!armed){$('clear').textContent='정말 지울까요? 한 번 더';armed=setTimeout(()=>{armed=0;$('clear').textContent='모두 지우기'},3000);return}
+  clearTimeout(armed);armed=0;$('clear').textContent='모두 지우기';$('msg').textContent='';
+  S={tab:0,bend:0,th:45,done:{},ghost:null,a:{}};IDS.forEach(id=>$(id).value='');store();render();
+};
+function start(d){load(d&&d.tab!==undefined?d:null);IDS.forEach(id=>$(id).value=S.a[id]||'');render()}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
