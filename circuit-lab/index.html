@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전기 회로 가상 실험실</title>
+<style>
+:root{--ink:#17233a;--sub:#5a6781;--bg:#eef3f8;--line:#d5deea;--blue:#1d5fd6;--red:#d63b35}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+header{max-width:1280px;margin:auto;padding:14px 18px 4px}h1{font-size:24px;margin:0}header p{margin:2px 0;color:var(--sub)}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;max-width:1280px;margin:auto;padding:10px 18px 30px;align-items:start}
+@media(max-width:880px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;font-weight:700;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+[aria-selected=true],[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.guide{margin:0 0 8px;font-weight:700;min-height:3.1em}
+svg{display:block;width:100%;background:#f7fafd;border-radius:12px;user-select:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>button{flex:1 1 110px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.cc{border:2px solid var(--line);border-radius:12px;padding:8px}.cc b{font-size:15px}
+.cc .row{margin-top:6px}.cc .row>button{flex:1;padding:6px}
+.picks{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}.picks button{padding:6px 2px;font-size:15px}
+.duo{display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:start}@media(max-width:560px){.duo{grid-template-columns:1fr}.duo>div:first-child{max-width:220px}}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;text-align:center}td,th{border:1px solid var(--line);padding:4px}
+#result{font-size:20px;font-weight:800;text-align:center;margin:8px 0 0;min-height:1.6em}
+h2{font-size:18px;margin:18px 0 8px}h2 i{font-style:normal;display:inline-block;border:2px solid var(--ink);border-radius:6px;padding:0 9px;margin-right:6px}
+.who{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}
+label{display:block;font-size:14px;font-weight:700;color:var(--sub)}
+input,textarea{width:100%;font:inherit;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:#fbfdff}
+textarea{min-height:80px;resize:vertical;margin-bottom:8px}
+#pad{width:100%;border:2px solid var(--ink);border-radius:8px;touch-action:none;background:#fff;display:block;aspect-ratio:2/1}
+.save{background:var(--blue);border-color:var(--blue);color:#fff}
+#msg{color:var(--sub);font-size:15px;min-height:1.5em;margin:6px 0 0}
+#printImg{display:none}
+@media print{@page{size:A4;margin:0}body{background:#fff}header,main{display:none}#printImg{display:block;width:210mm}}
+</style>
+</head>
+<body>
+<header><h1>전기 회로 가상 실험실</h1><p>6학년 과학 · 3. 전기의 이용 · 전구에 불이 켜지는 전기 회로와 켜지지 않는 전기 회로를 비교해 봅시다.</p></header>
+<main>
+<section class="card">
+  <div class="tabs" role="tablist"><button role="tab" id="t0">① 부품 관찰</button><button role="tab" id="t1">② 카드 예상</button><button role="tab" id="t2">③ 연결해 확인</button></div>
+  <p class="guide" id="guide" aria-live="polite"></p>
+  <div id="p0"><svg id="obs" viewBox="0 0 640 400" aria-label="전기 부품"></svg></div>
+  <div id="p1"><div class="cards" id="cards"></div></div>
+  <div id="p2">
+    <div class="picks" id="picks"></div>
+    <div class="duo"><div id="thumb"></div><div>
+      <svg id="bench" viewBox="0 0 440 380" aria-label="실험대"></svg>
+    </div></div>
+    <p id="result" aria-live="polite"></p>
+    <div class="row"><button id="undoW">전선 하나 빼기</button><button id="clearW">전선 모두 빼기</button></div>
+    <table id="tbl"></table>
+  </div>
+</section>
+<section class="card">
+  <div class="who">
+    <div><label for="ban">6학년 　반</label><input id="ban" inputmode="numeric" maxlength="2"></div>
+    <div><label for="no">번호</label><input id="no" inputmode="numeric" maxlength="2"></div>
+    <div><label for="nm">이름</label><input id="nm" maxlength="10"></div>
+  </div>
+  <h2><i>1</i>전지, 전구, 전선을 연결하여 불이 켜지는 회로를 1 가지 그려 보세요.</h2>
+  <canvas id="pad" width="1000" height="500" aria-label="회로 그리기 칸"></canvas>
+  <div class="row"><button data-tool="pen">✏️ 전선 그리기</button><button data-tool="bat">🔋 전지 놓기</button><button data-tool="bulb">💡 전구 놓기</button><button id="undoD">되돌리기</button><button id="clearD">그림 지우기</button></div>
+  <h2><i>2</i>불이 켜지는 전기 회로의 특징 중 2 가지를 설명해 보세요.</h2>
+  <label for="q2a">◆ 특징 1</label><textarea id="q2a"></textarea>
+  <label for="q2b">◆ 특징 2</label><textarea id="q2b"></textarea>
+  <div class="row"><button class="save" id="png">답안 그림 파일로 저장</button><button id="print">인쇄 · PDF 저장</button><button id="clear">모두 지우기</button></div>
+  <p id="msg" aria-live="polite"></p>
+</section>
+</main>
+<img id="printImg" alt="작성한 수행평가 답안">
+<script>
+const $=id=>document.getElementById(id);
+const KEY='circuit-lab-v1', IDS=['ban','no','nm','q2a','q2b'];
+const blank=()=>({tab:0,card:0,guess:{},seen:{},wires:[],draw:[],a:{}});
+let S=blank(), sel=null, info=null, tool='pen';
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* 단자 위치 (실험대 좌표) */
+const T={P:{x:80,y:150,n:'전지 +극'},M:{x:80,y:340,n:'전지 −극'},G:{x:322,y:78,n:'전구 유리 부분'},S:{x:288,y:205,n:'전구 꼭지쇠(옆면)'},E:{x:322,y:262,n:'전구 꼭지(아래 끝)'}};
+const CARDS=[[['P','E'],['M','S']],[['P','E']],[['P','E'],['P','S']],[['P','S'],['M','E']],[['P','G'],['M','E']],[['P','S'],['M','G']]];
+
+/* 연결 상태 계산 */
+function nets(w){const f={P:'P',M:'M',G:'G',S:'S',E:'E'};const r=k=>f[k]===k?k:(f[k]=r(f[k]));w.forEach(([a,b])=>f[r(a)]=r(b));return r}
+function state(w){const r=nets(w),eq=(a,b)=>r(a)===r(b);if(eq('P','M'))return'short';return (eq('E','P')&&eq('S','M'))||(eq('E','M')&&eq('S','P'))?'on':'off'}
+const sig=w=>{const r=nets(w),k=['P','M','G','S','E'];return k.map(a=>k.map(b=>r(a)===r(b)?1:0).join('')).join()};
+
+/* ---------- 그림 ---------- */
+const txt=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="17" font-weight="700" fill="#17233a" ${o}>${t}</text>`;
+const battery=()=>`<rect x="68" y="148" width="24" height="16" rx="3" fill="#b9bec8" stroke="#555"/><rect x="45" y="162" width="70" height="168" rx="10" fill="#3b4a66"/><rect x="45" y="162" width="70" height="56" rx="10" fill="#e8a13a"/><rect x="68" y="328" width="24" height="10" fill="#b9bec8" stroke="#555"/><text x="80" y="200" font-size="30" font-weight="800" text-anchor="middle" fill="#fff">+</text><text x="80" y="310" font-size="30" font-weight="800" text-anchor="middle" fill="#fff">−</text>`;
+const bulb=on=>(on?`<circle cx="322" cy="118" r="92" fill="#ffe266" opacity=".45"/><circle cx="322" cy="118" r="66" fill="#ffd21f" opacity=".55"/>`:'')
+ +`<path d="M300 178C296 158 270 148 270 118a52 52 0 0 1 104 0C374 148 348 158 344 178Z" fill="${on?'#fff2a8':'#eaf6ff'}" fill-opacity=".9" stroke="#5b7a99" stroke-width="3"/><path d="M311 178V140l6-16 5 14 5-14 6 16v38" fill="none" stroke="${on?'#f06a00':'#666'}" stroke-width="3"/><rect x="298" y="176" width="48" height="66" rx="5" fill="#b9bec8" stroke="#555" stroke-width="2"/><path d="M298 190h48M298 204h48M298 218h48M298 232h48" stroke="#777" stroke-width="2"/><path d="M308 242h28l-6 14h-16Z" fill="#333"/><ellipse cx="322" cy="260" rx="9" ry="6" fill="#c9a227" stroke="#6d5500"/>`;
+function wire([a,b],i){
+  const p=T[a],q=T[b],low=Math.max(p.y,q.y)+40+i*14,d=`M${p.x} ${p.y}C${p.x+(p.x<q.x?90:-90)} ${a==='G'?p.y-10:Math.min(low,372)} ${q.x+(q.x<p.x?90:-90)} ${b==='G'?q.y-10:Math.min(low,372)} ${q.x} ${q.y}`;
+  const c=['#d63b35','#1d5fd6','#1f9d55'][i%3];
+  return `<path d="${d}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="${p.x}" cy="${p.y}" r="7" fill="#c97a2b"/><circle cx="${q.x}" cy="${q.y}" r="7" fill="#c97a2b"/>`;
+}
+const scene=(w,on)=>battery()+bulb(on)+w.map(wire).join('');
+const mini=i=>`<svg viewBox="20 20 390 360" role="img" aria-label="회로 카드 ${i+1}: ${CARDS[i].map(([a,b])=>T[a].n+'에서 '+T[b].n+'로 전선').join(', ')}">${scene(CARDS[i],false)}</svg>`;
+
+/* ① 관찰 */
+const PARTS=[
+ {n:'전지',x:110,d:'+극(볼록한 쪽)과 −극(평평한 쪽)이 있어요.'},
+ {n:'전구',x:320,d:'유리, 필라멘트(가는 선), 꼭지쇠(옆면), 꼭지(아래 끝)가 있어요.'},
+ {n:'전선',x:530,d:'겉은 비닐(피복), 속은 구리선이에요. 끝에는 구리선이 드러나 있어요.'}];
+function drawObs(){
+  $('obs').innerHTML=PARTS.map((p,i)=>`<g data-i="${i}" tabindex="0" role="button" aria-label="${p.n}" style="cursor:pointer"><rect x="${p.x-95}" y="20" width="190" height="360" rx="14" fill="${info===i?'#fff3c4':'#fff'}" stroke="#d5deea" stroke-width="2"/>${txt(p.x,360,p.n,'text-anchor="middle" style="font-size:22px"')}</g>`).join('')
+  +`<g pointer-events="none"><g transform="translate(30,-40)">${battery()}</g><g transform="translate(-2,30)">${bulb(false)}</g>
+  <path d="M500 80C590 130 460 220 560 270" fill="none" stroke="#d63b35" stroke-width="14" stroke-linecap="round"/><path d="M500 80l-24-16M560 270l22 26" stroke="#c97a2b" stroke-width="6" stroke-linecap="round"/></g>`
+  +(info===0?txt(150,112,'+극')+txt(150,295,'−극'):'')
+  +(info===1?txt(250,70,'유리')+txt(250,152,'필라멘트')+txt(232,245,'꼭지쇠')+txt(245,305,'꼭지'):'')
+  +(info===2?txt(515,190,'피복')+txt(465,55,'구리선'):'');
+}
+$('obs').onclick=$('obs').onkeydown=e=>{const g=e.target.closest('[data-i]');if(!g||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();info=+g.dataset.i;drawObs();$('guide').textContent=PARTS[info].n+': '+PARTS[info].d};
+
+/* ② 예상 */
+function drawCards(){
+  $('cards').innerHTML=CARDS.map((c,i)=>`<div class="cc"><b>카드 ${i+1}</b>${mini(i)}<div class="row">${['on','off'].map(v=>`<button data-c="${i}" data-v="${v}" aria-pressed="${S.guess[i]===v}">${v==='on'?'켜진다':'안 켜진다'}</button>`).join('')}</div></div>`).join('');
+}
+$('cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.guess[b.dataset.c]=b.dataset.v;store();drawCards()};
+
+/* ③ 확인 */
+const word=v=>v==='on'?'켜짐':v==='off'?'안 켜짐':'-';
+function drawBench(){
+  const st=state(S.wires), i=S.card;
+  if(st!=='short'&&sig(S.wires)===sig(CARDS[i])){S.seen[i]=st;store()}
+  $('picks').innerHTML=CARDS.map((c,k)=>`<button data-k="${k}" aria-pressed="${k===i}">${k+1}${S.seen[k]?' ✔':''}</button>`).join('');
+  $('thumb').innerHTML=`<b>카드 ${i+1}</b>${mini(i)}`;
+  $('bench').innerHTML=scene(S.wires,st==='on')+txt(80,128,'전지','text-anchor="middle"')+txt(322,32,'전구','text-anchor="middle"')
+    +Object.entries(T).map(([k,p])=>`<g data-t="${k}" tabindex="0" role="button" aria-label="${p.n}" style="cursor:pointer"><circle cx="${p.x}" cy="${p.y}" r="23" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="${sel===k?17:11}" fill="${sel===k?'#f5a623':'#fff'}" fill-opacity=".85" stroke="#f5a623" stroke-width="4"/></g>`).join('');
+  const r=$('result');
+  r.textContent=st==='short'?'⚠️ 전지의 두 극이 바로 이어졌어요. 뜨거워져 위험하니 전선을 빼세요!':S.wires.length===0?'':st==='on'?'💡 전구에 불이 켜졌어요':'전구에 불이 켜지지 않아요';
+  r.style.color=st==='short'?'#d63b35':'#17233a';
+  if(S.seen[i]&&sig(S.wires)===sig(CARDS[i]))r.textContent+=` (카드 ${i+1} 확인!)`;
+  $('tbl').innerHTML='<tr><th>카드</th>'+CARDS.map((c,k)=>`<th>${k+1}</th>`).join('')+'</tr><tr><th>예상</th>'+CARDS.map((c,k)=>`<td>${word(S.guess[k])}</td>`).join('')+'</tr><tr><th>확인</th>'+CARDS.map((c,k)=>`<td>${word(S.seen[k])}</td>`).join('')+'</tr>';
+}
+function tap(k){
+  if(!sel)sel=k;
+  else{ if(sel!==k&&!S.wires.some(([a,b])=>(a===sel&&b===k)||(a===k&&b===sel))){ if(S.wires.length<3)S.wires.push([sel,k]);else{sel=null;drawBench();$('result').textContent='전선은 3개까지 쓸 수 있어요. 하나를 빼세요.';return} } sel=null; }
+  store();drawBench();
+  if(sel)$('result').textContent=T[sel].n+' 선택 → 이을 곳을 누르세요';
+}
+$('bench').onclick=$('bench').onkeydown=e=>{const g=e.target.closest('[data-t]');if(!g||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();tap(g.dataset.t)};
+$('picks').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.card=+b.dataset.k;S.wires=[];sel=null;store();drawBench()};
+$('undoW').onclick=()=>{S.wires.pop();sel=null;store();drawBench()};
+$('clearW').onclick=()=>{S.wires=[];sel=null;store();drawBench()};
+
+/* ---------- 1번 그림판 ---------- */
+const pad=$('pad'), px=pad.getContext('2d');
+function item(c,d){
+  c.strokeStyle='#17233a';c.lineWidth=6;c.lineCap=c.lineJoin='round';c.fillStyle='#17233a';
+  if(d.t==='pen'){c.beginPath();d.p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(d.p.length===1)c.lineTo(d.p[0][0]+.1,d.p[0][1]);c.stroke();return}
+  const [x,y]=d.p[0];c.font='bold 30px sans-serif';c.textAlign='center';
+  if(d.t==='bat'){c.strokeRect(x-70,y-32,140,64);c.strokeRect(x+70,y-13,14,26);c.fillText('−',x-42,y+10);c.fillText('+',x+42,y+10)}
+  else{c.beginPath();c.arc(x,y-28,42,0,7);c.stroke();c.strokeRect(x-22,y+14,44,42);c.fillRect(x-9,y+56,18,10);c.beginPath();c.moveTo(x-12,y+14);c.lineTo(x-12,y-30);c.lineTo(x,y-44);c.lineTo(x+12,y-30);c.lineTo(x+12,y+14);c.stroke()}
+}
+function drawPad(){px.fillStyle='#fff';px.fillRect(0,0,1000,500);S.draw.forEach(d=>item(px,d))}
+const at=e=>{const r=pad.getBoundingClientRect();return [Math.round((e.clientX-r.left)*1000/r.width),Math.round((e.clientY-r.top)*500/r.height)]};
+let stroke=null;
+pad.onpointerdown=e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);const d={t:tool,p:[at(e)]};S.draw.push(d);if(tool==='pen')stroke=d;else{setTool('pen');store()}drawPad()};
+pad.onpointermove=e=>{if(!stroke)return;stroke.p.push(at(e));drawPad()};
+pad.onpointerup=pad.onpointercancel=()=>{stroke=null;store()};
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t))}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$('undoD').onclick=()=>{S.draw.pop();store();drawPad()};
+
+/* 두 번 눌러 지우기 */
+function twice(btn,fn){const label=btn.textContent;let t=0;btn.onclick=()=>{if(!t){btn.textContent='한 번 더 누르면 지워요';t=setTimeout(()=>{t=0;btn.textContent=label},3000);return}clearTimeout(t);t=0;btn.textContent=label;fn()}}
+twice($('clearD'),()=>{S.draw=[];store();drawPad()});
+twice($('clear'),()=>{S=blank();sel=info=null;IDS.forEach(i=>$(i).value='');$('msg').textContent='';store();drawPad();render()});
+
+/* ---------- 화면 ---------- */
+const GUIDE=['부품 그림을 눌러 생김새를 자세히 관찰해 보세요.','회로 카드를 보고 전구에 불이 켜질지 예상해 보세요.','카드를 고르고 똑같이 연결하세요. 주황색 동그라미 두 곳을 차례로 누르면 전선이 이어집니다.'];
+function render(){
+  [0,1,2].forEach(i=>{$('t'+i).setAttribute('aria-selected',S.tab===i);$('p'+i).hidden=S.tab!==i});
+  $('guide').textContent=GUIDE[S.tab];[drawObs,drawCards,drawBench][S.tab]();
+}
+[0,1,2].forEach(i=>$('t'+i).onclick=()=>{S.tab=i;sel=null;store();render()});
+IDS.forEach(id=>{$(id).value=S.a[id]||'';$(id).oninput=e=>{S.a[id]=e.target.value;store()}});
+
+/* ---------- 답안지 저장 (A4) ---------- */
+function sheet(){
+  const c=document.createElement('canvas');c.width=1240;c.height=1754;const x=c.getContext('2d'),a=i=>$(i).value.trim();
+  const F=(s,b)=>x.font=`${b?'bold ':''}${s}px "Noto Sans KR","Malgun Gothic",sans-serif`;
+  x.fillStyle='#fff';x.fillRect(0,0,1240,1754);x.fillStyle='#000';x.textBaseline='top';x.lineWidth=2;
+  const t=(s,X,Y,z=24,b)=>{F(z,b);x.fillStyle='#000';x.fillText(s,X,Y)};
+  function para(s,X,Y,w,h){let z=26,l;for(;;z--){F(z);l=[];for(const p of s.split('\n')){let n='';for(const ch of p){if(x.measureText(n+ch).width>w){l.push(n);n=''}n+=ch}l.push(n)}if(l.length*z*1.4<=h||z<=10)break}x.fillStyle='#000';l.forEach((v,i)=>x.fillText(v,X,Y+i*z*1.4))}
+  t('수행평가 · 과학',80,70,26,1);t('3. 전기의 이용',80,112,40,1);t('- 전구에 불이 켜지는 전기 회로의 특징 -',80,170,22);
+  t(`6학년  ${a('ban')||'    '}반  ${a('no')||'    '}번    이름: ${a('nm')}`,80,222,28,1);
+  t('1. 전지, 전구, 전선을 연결하여 불이 켜지는 회로를 1 가지 그려 보세요.',80,300,26,1);
+  x.drawImage(pad,80,345,1080,540);x.strokeStyle='#000';x.lineWidth=2;x.strokeRect(80,345,1080,540);
+  t('2. 불이 켜지는 전기 회로의 특징 중 2 가지를 설명해 보세요.',80,935,26,1);
+  x.strokeRect(80,980,1080,400);x.setLineDash([4,6]);x.beginPath();x.moveTo(80,1180);x.lineTo(1160,1180);x.stroke();x.setLineDash([]);
+  t('◆',100,1000);para(a('q2a'),140,1000,1000,165);t('◆',100,1200);para(a('q2b'),140,1200,1000,165);
+  t('가상 실험 활동 기록',80,1430,24,1);
+  const rows=[['카드',...CARDS.map((c,i)=>String(i+1))],['예상',...CARDS.map((c,i)=>word(S.guess[i]))],['확인',...CARDS.map((c,i)=>word(S.seen[i]))]];
+  rows.forEach((r,j)=>r.forEach((v,i)=>{const X=80+i*154,Y=1470+j*50;x.strokeRect(X,Y,154,50);t(v,X+16,Y+12,22,!i||!j)}));
+  return c;
+}
+$('png').onclick=()=>{const l=document.createElement('a');l.href=sheet().toDataURL();l.download=`수행평가_전기_${$('ban').value}반_${$('no').value}번_${$('nm').value}`.replace(/[^\p{L}\p{N}_ -]/gu,'')+'.png';l.click();$('msg').textContent='답안 그림 파일을 저장했어요.'};
+$('print').onclick=()=>{const i=$('printImg');i.onload=()=>window.print();i.src=sheet().toDataURL()};
+window.addEventListener('afterprint',()=>$('printImg').removeAttribute('src'));
+setTool('pen');drawPad();render();
+</script>
+</body>
+</html>
