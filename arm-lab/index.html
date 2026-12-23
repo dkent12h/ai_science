@@ -41,6 +41,7 @@ textarea{resize:vertical;min-height:86px;display:block}
 .save{background:var(--blue);border-color:var(--blue);color:#fff}
 #msg{color:var(--sub);font-size:15px;min-height:1.5em;margin:6px 0 0}
 #printImg{display:none}
+#more a{display:block;text-align:center;border:2px solid var(--blue);border-radius:10px;padding:12px;color:var(--blue);font-weight:700;text-decoration:none}
 @media print{@page{size:A4;margin:0}body{background:#fff}header,main{display:none}#printImg{display:block;width:210mm}}
 </style>
 </head>
@@ -83,6 +84,7 @@ textarea{resize:vertical;min-height:86px;display:block}
   <label for="q3" hidden>3번 답</label><textarea id="q3"></textarea>
   <div class="ctl"><button class="save" id="png">답안 그림 파일로 저장</button><button id="print">인쇄 · PDF 저장</button><button id="clear">모두 지우기</button></div>
   <p id="msg" aria-live="polite"></p>
+  <p id="more" hidden><a href="https://dkent12h.github.io/ai_science/ar-science/bone/" target="_blank" rel="noopener">답안을 저장했다면: 3D · AR로 뼈와 근육 더 알아보기 (⑦ 팔 근육 움직임) →</a></p>
 </section>
 </main>
 <img id="printImg" alt="작성한 수행평가 답안">
@@ -237,6 +239,7 @@ function setGuide(){
    :'버튼을 누르고 있으면 빨대 길이가 줄어듭니다. 안쪽과 바깥쪽을 각각 줄여 보고, 빨대와 뼈를 관찰하세요.';
 }
 function render(){
+  $('more').hidden=!S.saved;
   [0,1,2].forEach(i=>{$('t'+i).setAttribute('aria-selected',S.tab===i);$('c'+i).style.display=S.tab===i?'':'none'});
   $('ghost').textContent=S.ghost==null?'지금 모습 남겨 두기':'남긴 모습 지우기';
   $('bend').value=S.bend;setGuide();[drawArm,drawBuild,drawMove][S.tab]();
@@ -282,10 +285,10 @@ $('png').onclick=async()=>{
     if(inClaude){const d=await dl;if(!d){$('msg').textContent='이 화면에서는 저장할 수 없어요. 선생님께 알려 주세요.';return}
       const blob=await new Promise(r=>c.toBlob(r,'image/png'));await d.save({filename:fname(),data:blob})}
     else{const l=document.createElement('a');l.href=c.toDataURL();l.download=fname();l.click()}
-    $('msg').textContent='답안 그림 파일을 저장했어요.';
+    $('msg').textContent='답안 그림 파일을 저장했어요.';S.saved=1;store();$('more').hidden=false;
   }catch(e){$('msg').textContent='저장하지 못했어요. 다시 눌러 주세요.'}
 };
-$('print').onclick=()=>{const i=$('printImg');i.onload=()=>window.print();i.src=sheet().toDataURL()};
+$('print').onclick=()=>{const i=$('printImg');i.onload=()=>{window.print();S.saved=1;store();$('more').hidden=false};i.src=sheet().toDataURL()};
 window.addEventListener('beforeprint',()=>{if(!$('printImg').src)$('printImg').src=sheet().toDataURL()});
 window.addEventListener('afterprint',()=>$('printImg').removeAttribute('src'));
 let armed=0;
